@@ -10,7 +10,7 @@ export const regexExtensions = /(?:^|\s)\.(\w+)/g
 export const excerptBefore = 100
 export const excerptAfter = 300
 
-export const K_DISABLE_OMNISEARCH = 'omnisearch-disabled'
+export const K_DISABLE_OMNISEARCH = 'omnisearch-papao-disabled'
 
 export const eventBus = new EventBus()
 

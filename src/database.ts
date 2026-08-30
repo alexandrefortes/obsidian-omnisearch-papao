@@ -28,7 +28,7 @@ export class Database extends Dexie {
   }
 
   private static getDbName(appId: string) {
-    return 'omnisearch/cache/' + appId
+    return 'omnisearch-papao/cache/' + appId
   }
 
   //#endregion Table declarations
