@@ -49,6 +49,16 @@ revise à mão; o padrão seguro é remover.
   `Get-FileHash dist/main.js -Algorithm SHA256`
 - `versions.json` e `version-bump.mjs` são resíduos do upstream; este fork não os usa.
 
+## Release pública
+
+- A tag deve ser idêntica ao campo `version` de `manifest.json`.
+- O push da tag aciona `.github/workflows/release.yml`.
+- O workflow reinstala as dependências pelo lockfile, executa o build e o
+  guardrail, confere a versão e publica `main.js`, `manifest.json` e
+  `styles.css` como assets de uma GitHub pre-release instalável pelo BRAT.
+- O workflow usa somente o `GITHUB_TOKEN` efêmero fornecido pelo GitHub e tem
+  permissão restrita a `contents: write`.
+
 ## Instalar nos vaults
 
 ```
