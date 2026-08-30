@@ -8,9 +8,14 @@ de Simon Cambier. Busca 100% local para o Obsidian, sem superfície de rede.
 - **Servidor HTTP embutido** e suas configurações — abria uma porta local.
 - **Integrações Text Extractor / AI Image Analyzer** — indexação de PDF, imagem (OCR) e Office via plugins de terceiros. Sem elas, arquivos não-texto entram no índice só pelo nome.
 - **Segmentador CJK (`cm-chs-patch`)** — dependência de plugin externo. Sem ele, texto chinês não é quebrado em palavras e o recall de CJK cai.
-- **Widgets de doação** (GitHub Sponsors, Ko-fi) — carregavam recursos remotos na tela de configurações.
+- **Widgets de doação** (GitHub Sponsors, Ko-fi) — carregavam recursos remotos na tela de configurações. Foi o único motivo da remoção: os widgets faziam requisição, não o gesto.
 
 A busca em arquivos `.md` e texto puro é **idêntica** à do upstream.
+
+> **Caso queira pagar um café para o Simon, esse é o link.** O plugin original dele é sensacional.
+>
+> - [GitHub Sponsors](https://github.com/sponsors/scambier)
+> - [Ko-fi](https://ko-fi.com/scambier)
 
 ## Garantia
 
