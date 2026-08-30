@@ -4,7 +4,7 @@
  * reintroduces any network capability. Runs as the last step of `pnpm build`.
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { scanBundle } from './lib/scan-bundle.mjs'
 
 let failed = false
@@ -31,9 +31,11 @@ if (!ok) {
 //    a missing `git` also surfaces as exit 1 (from the shell's "not recognized"),
 //    so exit 1 only counts as "clean" when it also produced no stderr.
 //    A preflight below refuses to run the scan at all unless git works here.
+//    All git calls go through execFileSync (no shell) so a future needle
+//    containing " & | %VAR% or a backtick can neither break nor inject.
 let gitOk = true
 try {
-  execSync('git rev-parse --is-inside-work-tree', { stdio: ['ignore', 'pipe', 'pipe'] })
+  execFileSync('git', ['rev-parse', '--is-inside-work-tree'], { stdio: ['ignore', 'pipe', 'pipe'] })
 } catch (err) {
   gitOk = false
   failed = true
@@ -51,11 +53,12 @@ const SRC_FORBIDDEN = [
   'api-server',
   'httpApiEnabled',
   'DANGER_httpHost',
+  'requestUrl',
 ]
 for (const needle of gitOk ? SRC_FORBIDDEN : []) {
   let hits = ''
   try {
-    hits = execSync(`git grep -n --fixed-strings "${needle}" -- src`, {
+    hits = execFileSync('git', ['grep', '-n', '--fixed-strings', needle, '--', 'src'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     })
