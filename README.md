@@ -5,10 +5,10 @@ de Simon Cambier. Busca 100% local para o Obsidian, sem superfície de rede.
 
 ## O que foi removido e por quê
 
-- **Servidor HTTP embutido** e suas configurações — abria uma porta local.
-- **Integrações Text Extractor / AI Image Analyzer** — indexação de PDF, imagem (OCR) e Office via plugins de terceiros. Sem elas, arquivos não-texto entram no índice só pelo nome.
-- **Segmentador CJK (`cm-chs-patch`)** — dependência de plugin externo. Sem ele, texto chinês não é quebrado em palavras e o recall de CJK cai.
-- **Widgets de doação** (GitHub Sponsors, Ko-fi) — carregavam recursos remotos na tela de configurações. Foi o único motivo da remoção: os widgets faziam requisição, não o gesto.
+- **Servidor HTTP embutido** e suas configurações: abria uma porta local.
+- **Integrações Text Extractor / AI Image Analyzer**: indexação de PDF, imagem (OCR) e Office via plugins de terceiros. Sem elas, arquivos não-texto entram no índice só pelo nome.
+- **Segmentador CJK (`cm-chs-patch`)**: dependência de plugin externo. Sem ele, texto chinês não é quebrado em palavras e o recall de CJK cai.
+- **Widgets de doação** (GitHub Sponsors, Ko-fi): carregavam recursos remotos na tela de configurações. Só isso motivou a remoção; o gesto em si não faz requisição nenhuma.
 
 A busca em arquivos `.md` e texto puro é **idêntica** à do upstream.
 
@@ -27,8 +27,8 @@ reintrodução acidental, não contra ofuscação deliberada.
 
 ## Documentação
 
-- [CHANGES-PAPAO.md](./CHANGES-PAPAO.md) — registro de alterações (GPL-3.0 §5(a))
-- [MANUTENCAO.md](./MANUTENCAO.md) — como manter e atualizar o fork
+- [CHANGES-PAPAO.md](./CHANGES-PAPAO.md): registro de alterações (GPL-3.0 §5(a))
+- [MANUTENCAO.md](./MANUTENCAO.md): como manter e atualizar o fork
 - [LICENSE](./LICENSE)
 
 ## Licença
