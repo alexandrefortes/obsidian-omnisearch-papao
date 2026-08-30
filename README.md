@@ -33,16 +33,6 @@ pode acessar esses dados.
 
 Versão mínima verificada do Obsidian: **1.8.7**.
 
-## Instalação pelo BRAT
-
-1. Instale e ative o plugin comunitário [BRAT](https://github.com/TfTHacker/obsidian42-brat).
-2. Execute **BRAT: Add a beta plugin for testing**.
-3. Informe `alexandrefortes/obsidian-omnisearch-papao` e selecione a versão mais recente.
-4. Ative **Omnisearch Papao** em **Community plugins**.
-
-O BRAT baixa `main.js`, `manifest.json` e `styles.css` diretamente da release do
-GitHub. A versão da tag, o nome da release e a versão do manifesto são iguais.
-
 ## Build e instalação local
 
 ```powershell
