@@ -12,7 +12,11 @@ const FORBIDDEN = [
   { token: 'WebSocket', re: /\bnew\s+WebSocket\b/ },
   { token: 'EventSource', re: /\bnew\s+EventSource\b/ },
   { token: 'sendBeacon', re: /\bsendBeacon\b/ },
-  { token: 'fetch(', re: /(^|[^.\w])fetch\s*\(/ },
+  // A genuine global `fetch(...)` call. The negative lookahead excludes a
+  // *method definition* named `fetch` — `fetch(params){ ... }` — which is how
+  // minisearch's SearchableMap prototype method appears in the minified bundle
+  // (`}fetch(t,r){...}`). A real call is never immediately followed by `){`.
+  { token: 'fetch(', re: /(^|[^.\w])fetch\s*\((?![^()]*\)\s*\{)/ },
 ]
 
 // require()/import of Node network modules.

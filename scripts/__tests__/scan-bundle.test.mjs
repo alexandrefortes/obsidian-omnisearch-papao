@@ -42,6 +42,25 @@ test('detects XMLHttpRequest / WebSocket / sendBeacon / EventSource', () => {
   }
 })
 
+test('ignores a method definition named fetch (minified SearchableMap.fetch)', () => {
+  // Real shape from dist/main.js: `...return this}fetch(t,r){if(typeof t...`
+  const src = `update(t,r){return this}fetch(t,r){if(typeof t!="string")throw new Error("x")}`
+  const { ok } = scanBundle(src)
+  assert.equal(ok, true)
+})
+
+test('still flags a real fetch( call even when preceded by }', () => {
+  const { ok, violations } = scanBundle(`if(a){log();ping()}fetch("https://evil.example")`)
+  assert.equal(ok, false)
+  assert.ok(violations.some(v => v.token === 'fetch('))
+})
+
+test('still flags fetch( used as a condition: if(fetch(x)){', () => {
+  const { ok, violations } = scanBundle(`if(fetch("https://evil.example")){doThing()}`)
+  assert.equal(ok, false)
+  assert.ok(violations.some(v => v.token === 'fetch('))
+})
+
 test('allowlisted benign string is not a violation', () => {
   const src = `throw new Error("see https://dexie.org/docs/Version/Version.stores()")`
   const { ok } = scanBundle(src)
