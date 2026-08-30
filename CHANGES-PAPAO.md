@@ -70,8 +70,8 @@ do fonte silenciosamente.
 
 ## Hash de release
 
-SHA-256 de `dist/main.js`:
+SHA-256 de `dist/main.js` (build de 2026-08-30, 703415 bytes):
 
 ```
-<hash>
+FF8A797A8B8C10C2D9255DE0D20E37383BE2D940C3B661DB7CAF7BF16B9DC4F9
 ```
