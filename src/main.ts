@@ -1,7 +1,6 @@
 import {
   App,
   Notice,
-  Platform,
   Plugin,
   type PluginManifest,
   TFile,
@@ -39,8 +38,6 @@ import { EmbedsRepository } from './repositories/embeds-repository'
 import { SearchHistory } from './search/search-history'
 
 export default class OmnisearchPlugin extends Plugin {
-  // FIXME: fix the type
-  public apiHttpServer: null | any = null
   public settings: OmnisearchSettings = getDefaultSettings(this.app)
 
   public readonly documentsRepository: DocumentsRepository
@@ -63,14 +60,6 @@ export default class OmnisearchPlugin extends Plugin {
   async onload(): Promise<void> {
     this.settings = await loadSettings(this)
     this.addSettingTab(new SettingsTab(this))
-
-    if (!Platform.isMobile) {
-      import('./tools/api-server').then(
-        m => (this.apiHttpServer = m.getServer(this))
-      ).catch(e => {
-        console.error('Omnisearch - Failed to load API server', e)
-      })
-    }
 
     if (isPluginDisabled(this.app)) {
       console.debug('Plugin disabled')
@@ -170,10 +159,6 @@ export default class OmnisearchPlugin extends Plugin {
 
       await this.executeFirstLaunchTasks()
       await this.populateIndex()
-
-      if (this.apiHttpServer && settings.httpApiEnabled) {
-        this.apiHttpServer.listen(settings.httpApiPort)
-      }
     })
   }
 
@@ -202,7 +187,6 @@ export default class OmnisearchPlugin extends Plugin {
     if (process.env.NODE_ENV === 'production') {
       await this.database.clearCache()
     }
-    this.apiHttpServer.close()
   }
 
   addRibbonButton(): void {

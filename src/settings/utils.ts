@@ -103,10 +103,6 @@ export interface OmnisearchSettings extends WeightingSettings {
   verboseLogging: boolean
   vimLikeNavigationShortcut: boolean
   fuzziness: '0' | '1' | '2'
-  httpApiEnabled: boolean
-  httpApiPort: string
-  httpApiNotice: boolean
 
-  DANGER_httpHost: string | null
   DANGER_forceSaveCache: boolean
 }

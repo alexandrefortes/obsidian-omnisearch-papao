@@ -6,7 +6,6 @@ import type OmnisearchPlugin from '../main'
 import { enableVerboseLogging } from '../tools/utils'
 import { injectSettingsBehavior } from './settings-behavior'
 import { injectSettingsDanger } from './settings-danger'
-import { injectSettingsHttp } from './settings-http'
 import { injectSettingsIndexing } from './settings-indexing'
 import { injectSettingsUserInterface } from './settings-ui'
 import { injectSettingsWeighting } from './settings-weighting'
@@ -85,8 +84,6 @@ export class SettingsTab extends PluginSettingTab {
       this.display()
     })
     containerEl.createEl('hr')
-    injectSettingsHttp(this.plugin, settings, containerEl)
-    containerEl.createEl('hr')
     injectSettingsDanger(this.plugin, settings, containerEl)
     containerEl.createEl('hr')
 
@@ -154,14 +151,9 @@ export function getDefaultSettings(app: App): OmnisearchSettings {
     weightUnmarkedTags: 2,
     weightCustomProperties: [] as { name: string; weight: number }[],
 
-    httpApiEnabled: false,
-    httpApiPort: '51361',
-    httpApiNotice: true,
-
     welcomeMessage: '',
     verboseLogging: false,
 
-    DANGER_httpHost: null,
     DANGER_forceSaveCache: false,
   }
 }
