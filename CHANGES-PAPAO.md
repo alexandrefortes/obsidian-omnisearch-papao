@@ -22,7 +22,7 @@ A busca em arquivos `.md` e texto puro é idêntica à do upstream.
 | Widgets de doação (iframe do GitHub Sponsors, img do Ko-fi; ambos carregavam recursos remotos na tela de configurações) | `src/settings/index.ts`; `fundingUrl` removido de `manifest.json` e `manifest-beta.json` |
 | Texto/comentários residuais citando as integrações removidas | `src/settings/settings-ui.ts`, `src/tools/notes.ts`, bloco comentado morto em `src/main.ts` |
 | Integração Icon Folder e injeção de SVG arbitrário | apagado `src/tools/icon-utils.ts`; simplificado `src/components/ResultItemVault.svelte` para `setIcon()` nativo |
-| Automação de release do upstream | apagado `.github/workflows/release.yml` |
+| Automação de release do upstream | substituída por workflow local mínimo, acionado somente por tag, que recompila, executa o guardrail e publica os três assets esperados pelo Obsidian/BRAT |
 
 ## Alterado
 
