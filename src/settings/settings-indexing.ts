@@ -1,7 +1,7 @@
 import { Setting, debounce } from 'obsidian'
 import type OmnisearchPlugin from '../main'
 import type { OmnisearchSettings } from './utils'
-import { htmlDescription, saveSettings } from './utils'
+import { accent, br, code, description, saveSettings, strong } from './utils'
 
 export function injectSettingsIndexing(
   plugin: OmnisearchPlugin,
@@ -18,8 +18,10 @@ export function injectSettingsIndexing(
     .setName('Indexing')
     .setHeading()
     .setDesc(
-      htmlDescription(
-        `<div style="margin-top: 1em; color: var(--text-accent)">⚠️ Changing indexing settings will clear the cache, and requires a restart of Obsidian.</div>`
+      description(
+        accent(
+          '⚠️ Changing indexing settings will clear the cache, and requires a restart of Obsidian.'
+        )
       )
     )
 
@@ -27,18 +29,25 @@ export function injectSettingsIndexing(
   new Setting(containerEl)
     .setName('Index paths of unsupported files')
     .setDesc(
-      htmlDescription(`
-      Omnisearch can index file<strong>names</strong> of "unsupported" files, such as e.g. <pre style="display:inline">.mp4</pre>
-      or non-extracted PDFs & images.<br/>
-      "Obsidian setting" will respect the value of "Files & Links > Detect all file extensions".`)
+      description(
+        'Omnisearch can index file',
+        strong('names'),
+        ' of "unsupported" files, such as ',
+        code('.mp4'),
+        ' or non-extracted PDFs and images.',
+        br(),
+        '"Obsidian setting" will respect the value of "Files & Links > Detect all file extensions".'
+      )
     )
     .addDropdown(dropdown => {
       dropdown
         .addOptions({ yes: 'Yes', no: 'No', default: 'Obsidian setting' })
         .setValue(settings.unsupportedFilesIndexing)
         .onChange(async v => {
-          await clearCacheDebounced()
-          ;(settings.unsupportedFilesIndexing as any) = v
+          clearCacheDebounced()
+          if (v === 'yes' || v === 'no' || v === 'default') {
+            settings.unsupportedFilesIndexing = v
+          }
           await saveSettings(plugin)
         })
     })
@@ -47,12 +56,15 @@ export function injectSettingsIndexing(
   new Setting(containerEl)
     .setName('Set frontmatter property key as title')
     .setDesc(
-      htmlDescription(`If you have a custom property in your notes that you want to use as the title in search results. If you set this to '#heading', then use the first heading from a file as the title.<br>
-          Leave empty to disable.`)
+      description(
+        "If you have a custom property in your notes that you want to use as the title in search results. If you set this to '#heading', then use the first heading from a file as the title.",
+        br(),
+        'Leave empty to disable.'
+      )
     )
     .addText(component => {
       component.setValue(settings.displayTitle).onChange(async v => {
-        await clearCacheDebounced()
+        clearCacheDebounced()
         settings.displayTitle = v
         await saveSettings(plugin)
       })
@@ -62,10 +74,22 @@ export function injectSettingsIndexing(
   new Setting(containerEl)
     .setName('Additional TEXT files to index')
     .setDesc(
-      htmlDescription(`In addition to standard <code>md</code> files, Omnisearch can also index other <strong style="color: var(--text-accent)">PLAINTEXT</strong> files.<br/>
-      Add extensions separated by a space, without the dot. Example: "<code>txt org csv</code>".<br />
-      ⚠️ <span style="color: var(--text-accent)">Using extensions of non-plaintext files (like .pptx) WILL cause crashes,
-      because Omnisearch will try to index their content.</span>`)
+      description(
+        'In addition to standard ',
+        code('md'),
+        ' files, Omnisearch can also index other ',
+        accent(strong('PLAINTEXT')),
+        ' files.',
+        br(),
+        'Add extensions separated by a space, without the dot. Example: "',
+        code('txt org csv'),
+        '".',
+        br(),
+        '⚠️ ',
+        accent(
+          'Using extensions of non-plaintext files (like .pptx) WILL cause crashes, because Omnisearch will try to index their content.'
+        )
+      )
     )
     .addText(component => {
       component
@@ -82,8 +106,13 @@ export function injectSettingsIndexing(
   new Setting(containerEl)
     .setName('Index files without extension')
     .setDesc(
-      htmlDescription(`Enable this to also index files that have <strong style="color: var(--text-accent)">no file extension</strong>.<br/>
-      These files will be indexed as plaintext files.`)
+      description(
+        'Enable this to also index files that have ',
+        accent(strong('no file extension')),
+        '.',
+        br(),
+        'These files will be indexed as plaintext files.'
+      )
     )
     .addToggle(toggle => {
       toggle.setValue(settings.indexFilesWithoutExtension).onChange(async v => {

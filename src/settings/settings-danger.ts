@@ -2,7 +2,16 @@ import { Notice, Setting } from 'obsidian'
 import { K_DISABLE_OMNISEARCH } from '../globals'
 import type OmnisearchPlugin from '../main'
 import type { OmnisearchSettings } from './utils'
-import { htmlDescription, isCacheEnabled, isPluginDisabled, needsARestart, saveSettings } from './utils'
+import {
+  accent,
+  br,
+  description,
+  isCacheEnabled,
+  isPluginDisabled,
+  restartNotice,
+  saveSettings,
+  strong,
+} from './utils'
 
 export function injectSettingsDanger(
   plugin: OmnisearchPlugin,
@@ -17,10 +26,17 @@ export function injectSettingsDanger(
   new Setting(containerEl)
     .setName('Ignore diacritics')
     .setDesc(
-      htmlDescription(`Normalize diacritics in search terms. Words like "brûlée" or "žluťoučký" will be indexed as "brulee" and "zlutoucky".<br/>
-      ⚠️ <span style="color: var(--text-accent)">You probably should <strong>NOT</strong> disable this.</span><br>
-      ⚠️ <span style="color: var(--text-accent)">Changing this setting will clear the cache.</span><br>
-      ${needsARestart}`)
+      description(
+        'Normalize diacritics in search terms. Words like "brûlée" or "žluťoučký" will be indexed as "brulee" and "zlutoucky".',
+        br(),
+        '⚠️ ',
+        accent('You probably should ', strong('NOT'), ' disable this.'),
+        br(),
+        '⚠️ ',
+        accent('Changing this setting will clear the cache.'),
+        br(),
+        restartNotice()
+      )
     )
     .addToggle(toggle =>
       toggle.setValue(settings.ignoreDiacritics).onChange(async v => {
@@ -41,8 +57,11 @@ export function injectSettingsDanger(
     )
 
   // Disable Omnisearch
-  const disableDesc = htmlDescription(`Disable Omnisearch on this device only.<br>
-      ${needsARestart}`)
+  const disableDesc = description(
+    'Disable Omnisearch on this device only.',
+    br(),
+    restartNotice()
+  )
   new Setting(containerEl)
     .setName('Disable on this device')
     .setDesc(disableDesc)
@@ -62,9 +81,14 @@ export function injectSettingsDanger(
   new Setting(containerEl)
     .setName('Force save the cache')
     .setDesc(
-      htmlDescription(`Omnisearch has a security feature that automatically disables cache writing if it cannot fully perform the operation.<br>
-      Use this option to force the cache to be saved, even if it causes a crash.<br>
-      ⚠️ <span style="color: var(--text-accent)">Enabling this setting could lead to crash loops</span>`)
+      description(
+        'Omnisearch has a security feature that automatically disables cache writing if it cannot fully perform the operation.',
+        br(),
+        'Use this option to force the cache to be saved, even if it causes a crash.',
+        br(),
+        '⚠️ ',
+        accent('Enabling this setting could lead to crash loops')
+      )
     )
     .addToggle(toggle =>
       toggle.setValue(settings.DANGER_forceSaveCache).onChange(async v => {
@@ -78,9 +102,11 @@ export function injectSettingsDanger(
     new Setting(containerEl)
       .setName('Clear cache data')
       .setDesc(
-        htmlDescription(`Erase all Omnisearch cache data.
-        Use this if Omnisearch results are inconsistent, missing, or appear outdated.<br>
-        ${needsARestart}`)
+        description(
+          'Erase all Omnisearch cache data. Use this if Omnisearch results are inconsistent, missing, or appear outdated.',
+          br(),
+          restartNotice()
+        )
       )
       .addButton(btn => {
         btn.setButtonText('Clear cache')

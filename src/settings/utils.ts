@@ -2,33 +2,64 @@ import { App, Platform, Plugin } from 'obsidian'
 import { settings } from '.'
 import { K_DISABLE_OMNISEARCH, RecencyCutoff } from '../globals'
 
-export function htmlDescription(htmlContent: string): DocumentFragment {
-  const desc = new DocumentFragment()
-  const span = desc.appendChild(document.createElement('span'))
-
-  // Parse HTML string safely using DOMParser
-  const parser = new DOMParser()
-  const parsed = parser.parseFromString(`<div>${htmlContent}</div>`, 'text/html')
-
-  // Check for parse errors
-  if (parsed.body.querySelector('parsererror')) {
-    // Fallback to plain text if parsing fails
-    span.textContent = htmlContent
-    return desc
-  }
-
-  // Copy all child nodes from parsed content to span
-  const sourceDiv = parsed.body.firstElementChild as HTMLElement
-  if (sourceDiv) {
-    while (sourceDiv.firstChild) {
-      span.appendChild(sourceDiv.firstChild)
+export type DescriptionNode =
+  | string
+  | {
+      tag: 'a' | 'br' | 'code' | 'div' | 'span' | 'strong'
+      children?: DescriptionNode[]
+      className?: string
+      href?: string
     }
+
+export function description(...nodes: DescriptionNode[]): DocumentFragment {
+  const desc = new DocumentFragment()
+  const root = desc.appendChild(document.createElement('span'))
+
+  const append = (parent: Node, node: DescriptionNode): void => {
+    if (typeof node === 'string') {
+      parent.appendChild(document.createTextNode(node))
+      return
+    }
+
+    const element = document.createElement(node.tag)
+    if (node.className) element.className = node.className
+    if (node.tag === 'a' && node.href) {
+      try {
+        const url = new URL(node.href)
+        if (url.protocol === 'https:') element.setAttribute('href', url.href)
+      } catch {
+        // Invalid links remain inert text containers.
+      }
+    }
+    for (const child of node.children ?? []) append(element, child)
+    parent.appendChild(element)
   }
 
+  for (const node of nodes) append(root, node)
   return desc
 }
 
-export const needsARestart = `<strong style="color: var(--text-accent)">Needs a restart to fully take effect.</strong>`
+export const br = (): DescriptionNode => ({ tag: 'br' })
+export const code = (text: string): DescriptionNode => ({
+  tag: 'code',
+  children: [text],
+})
+export const strong = (text: string): DescriptionNode => ({
+  tag: 'strong',
+  children: [text],
+})
+export const accent = (...children: DescriptionNode[]): DescriptionNode => ({
+  tag: 'span',
+  className: 'omnisearch-setting-accent',
+  children,
+})
+export const restartNotice = (): DescriptionNode =>
+  accent(strong('Needs a restart to fully take effect.'))
+export const safeLink = (text: string, href: string): DescriptionNode => ({
+  tag: 'a',
+  href,
+  children: [text],
+})
 
 export interface WeightingSettings {
   weightBasename: number

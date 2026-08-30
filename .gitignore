@@ -13,6 +13,7 @@ node_modules
 
 # obsidian
 data.json
+config/vaults.local.psd1
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

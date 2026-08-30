@@ -13,17 +13,7 @@
   import ResultItemContainer from './ResultItemContainer.svelte'
   import type OmnisearchPlugin from '../main'
   import { setIcon, TFile } from 'obsidian'
-  import { onMount } from 'svelte'
   import type { SearchMatch } from '../globals'
-
-  // Import icon utility functions
-  import {
-    loadIconData,
-    initializeIconPacks,
-    getIconNameForPath,
-    loadIconSVG,
-    getDefaultIconSVG,
-  } from '../tools/icon-utils'
 
   export let selected = false
   export let note: ResultNote
@@ -32,86 +22,10 @@
   let imagePath: string | null = null
   let title = ''
   let notePath = ''
-  let iconData = {}
-  let folderIconSVG: string | null = null
-  let fileIconSVG: string | null = null
-  let prefixToIconPack: { [prefix: string]: string } = {}
-  let iconsPath: string
-  let iconDataLoaded = false // Flag to indicate iconData is loaded
-
   // Lazy-computed body matches for offscreen results
   // Pre-computed for first 10 visible results, deferred for the rest
   let lazyMatches: SearchMatch[] = []
 
-  // Initialize icon data and icon packs once when the component mounts
-  onMount(async () => {
-    iconData = await loadIconData(plugin)
-    const iconPacks = await initializeIconPacks(plugin)
-    prefixToIconPack = iconPacks.prefixToIconPack
-    iconsPath = iconPacks.iconsPath
-    iconDataLoaded = true // Set the flag after iconData is loaded
-  })
-
-  // Reactive statement to call loadIcons() whenever the note changes and iconData is loaded
-  $: if (note && note.path && iconDataLoaded) {
-    ;(async () => {
-      // Update title and notePath before loading icons
-      title = note.displayTitle || note.basename
-      notePath = pathWithoutFilename(note.path)
-      await loadIcons()
-    })()
-  }
-
-  async function loadIcons() {
-    // Load folder icon
-    const folderIconName = getIconNameForPath(notePath, iconData)
-    if (folderIconName) {
-      folderIconSVG = await loadIconSVG(
-        folderIconName,
-        plugin,
-        iconsPath,
-        prefixToIconPack
-      )
-    } else {
-      // Fallback to default folder icon
-      folderIconSVG = getDefaultIconSVG('folder')
-    }
-
-    // Load file icon
-    const fileIconName = getIconNameForPath(note.path, iconData)
-    if (fileIconName) {
-      fileIconSVG = await loadIconSVG(
-        fileIconName,
-        plugin,
-        iconsPath,
-        prefixToIconPack
-      )
-    } else {
-      // Fallback to default icons based on file type
-      fileIconSVG = getDefaultIconSVG(note.path)
-    }
-  }
-
-  // Svelte action to render SVG content with dynamic updates
-  function renderSVG(node: HTMLElement, svgContent: string) {
-    const parser = new DOMParser()
-    const svgDoc = parser.parseFromString(svgContent, 'image/svg+xml')
-    let svgElement = svgDoc.documentElement
-    node.appendChild(svgElement)
-    return {
-      update(newSvgContent: string) {
-        const newSvgDoc = parser.parseFromString(newSvgContent, 'image/svg+xml')
-        const newSvgElement = newSvgDoc.documentElement
-        node.replaceChild(newSvgElement, svgElement)
-        svgElement = newSvgElement
-      },
-      destroy() {
-        if (node.firstElementChild) {
-          node.removeChild(node.firstElementChild)
-        }
-      },
-    }
-  }
   let elFolderPathIcon: HTMLElement | null = null
   let elFilePathIcon: HTMLElement | null = null
   let elEmbedIcon: HTMLElement | null = null
@@ -147,9 +61,18 @@
     }
   }
 
-  $: cleanedContent = plugin.textProcessor.makeExcerpt(
+  $: excerptText = plugin.textProcessor.makeExcerptText(
     note.content,
     lazyMatches[0]?.offset ?? -1
+  )
+  $: highlightedTitle = plugin.textProcessor.highlightText(title, matchesTitle)
+  $: highlightedNotePath = plugin.textProcessor.highlightText(
+    notePath,
+    matchesNotePath
+  )
+  $: highlightedExcerpt = plugin.textProcessor.highlightText(
+    excerptText,
+    lazyMatches
   )
   $: glyph = false //cacheManager.getLiveDocument(note.path)?.doesNotExist
   $: {
@@ -198,12 +121,17 @@
             title="The document above is embedded in this note"></span>
         {:else}
           <!-- File Icon -->
-          {#if fileIconSVG}
-            <span class="omnisearch-result__icon" use:renderSVG={fileIconSVG}></span>
-          {/if}
+          <span class="omnisearch-result__icon" bind:this={elFilePathIcon}></span>
         {/if}
         <span>
-          {@html plugin.textProcessor.highlightText(title, matchesTitle)}
+          {#each highlightedTitle as segment}
+            {#if segment.highlighted}
+              <span
+                class="suggestion-highlight omnisearch-highlight"
+                class:omnisearch-default-highlight={plugin.settings.highlight}
+                >{segment.text}</span>
+            {:else}{segment.text}{/if}
+          {/each}
         </span>
         {#if !note.displayTitle}
           <span class="omnisearch-result__extension">
@@ -226,11 +154,16 @@
     {#if notePath}
       <div class="omnisearch-result__folder-path">
         <!-- Folder Icon -->
-        {#if folderIconSVG}
-          <span class="omnisearch-result__icon" use:renderSVG={folderIconSVG}></span>
-        {/if}
+        <span class="omnisearch-result__icon" bind:this={elFolderPathIcon}></span>
         <span>
-          {@html plugin.textProcessor.highlightText(notePath, matchesNotePath)}
+          {#each highlightedNotePath as segment}
+            {#if segment.highlighted}
+              <span
+                class="suggestion-highlight omnisearch-highlight"
+                class:omnisearch-default-highlight={plugin.settings.highlight}
+                >{segment.text}</span>
+            {:else}{segment.text}{/if}
+          {/each}
         </span>
       </div>
     {/if}
@@ -239,11 +172,18 @@
     {#if !note.isEmbed}
       <div style="display: flex; flex-direction: row;">
         {#if $showExcerpt}
-          <div class="omnisearch-result__body">
-            {@html plugin.textProcessor.highlightText(
-              cleanedContent,
-              lazyMatches
-            )}
+          <div
+            class="omnisearch-result__body"
+            class:omnisearch-result__body--preserve-lines={plugin.settings
+              .renderLineReturnInExcerpts}>
+            {#each highlightedExcerpt as segment}
+              {#if segment.highlighted}
+                <span
+                  class="suggestion-highlight omnisearch-highlight"
+                  class:omnisearch-default-highlight={plugin.settings.highlight}
+                  >{segment.text}</span>
+              {:else}{segment.text}{/if}
+            {/each}
           </div>
         {/if}
 

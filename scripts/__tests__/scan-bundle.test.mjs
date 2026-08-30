@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scanBundle } from '../lib/scan-bundle.mjs'
+import { scanBundle, scanSource } from '../lib/scan-bundle.mjs'
 
 test('clean bundle passes', () => {
   const src = `function search(q){ return index.search(q) }\n// SearchableMap.fetch is fine\nmap.fetch(x)`
@@ -144,4 +144,39 @@ test('empty allowlist: dexie.org on the same line as http.createServer still fai
   const { ok, violations } = scanBundle(src)
   assert.equal(ok, false)
   assert.ok(violations.some(v => v.token === 'createServer'))
+})
+
+test('source scanner rejects unsafe HTML and code execution sinks', () => {
+  for (const src of [
+    `{@html title}`,
+    `new DOMParser()`,
+    `node.innerHTML = value`,
+    `icon.outerHTML`,
+    `node.insertAdjacentHTML('beforeend', value)`,
+    `eval(value)`,
+    `new Function(value)`,
+  ]) {
+    assert.equal(scanSource(src).ok, false, src)
+  }
+})
+
+test('source scanner rejects declarative remote resources and Icon Folder hooks', () => {
+  for (const src of [
+    `<iframe src="https://example.com"></iframe>`,
+    `<img src="https://example.com/pixel.png">`,
+    `background: url(https://example.com/pixel.png)`,
+    `app.plugins.getPlugin('obsidian-icon-folder')`,
+    `import { loadIconSVG } from './icon-utils'`,
+  ]) {
+    assert.equal(scanSource(src).ok, false, src)
+  }
+})
+
+test('source scanner allows escaped text, native icons and user-clicked https links', () => {
+  const src = `
+    <span>{title}</span>
+    setIcon(element, 'file')
+    safeLink('Help', 'https://help.obsidian.md/test')
+  `
+  assert.equal(scanSource(src).ok, true)
 })

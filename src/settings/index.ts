@@ -23,9 +23,9 @@ export class SettingsTab extends PluginSettingTab {
     super(plugin.app, plugin)
     this.plugin = plugin
 
-    showExcerpt.subscribe(async v => {
+    showExcerpt.subscribe(v => {
       settings.showExcerpt = v
-      await saveSettings(this.plugin)
+      void saveSettings(this.plugin)
     })
   }
 
@@ -35,15 +35,14 @@ export class SettingsTab extends PluginSettingTab {
     containerEl.empty()
 
     if (this.app.loadLocalStorage(K_DISABLE_OMNISEARCH) == '1') {
-      const span = containerEl.createEl('span')
-      const strong = document.createElement('strong')
-      strong.style.color = 'var(--text-accent)'
-      strong.textContent = '⚠️ OMNISEARCH IS DISABLED ⚠️'
-      span.appendChild(strong)
+      const span = containerEl.createSpan()
+      span
+        .createEl('strong', { text: '⚠️ Omnisearch is disabled ⚠️' })
+        .addClass('omnisearch-setting-accent')
     }
 
     // Settings main title
-    containerEl.createEl('h1', { text: 'Omnisearch' })
+    new Setting(containerEl).setName('Omnisearch').setHeading()
 
     injectSettingsIndexing(this.plugin, settings, containerEl)
     containerEl.createEl('hr')
@@ -140,10 +139,11 @@ export let settings: OmnisearchSettings
 export async function loadSettings(
   plugin: Plugin
 ): Promise<OmnisearchSettings> {
+  const saved = (await plugin.loadData()) as Partial<OmnisearchSettings> | null
   settings = Object.assign(
     {},
     getDefaultSettings(plugin.app),
-    await plugin.loadData()
+    saved ?? {}
   )
   showExcerpt.set(settings.showExcerpt)
   enableVerboseLogging(settings.verboseLogging)

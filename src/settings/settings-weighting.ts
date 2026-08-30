@@ -63,7 +63,7 @@ export function injectSettingsWeighting(
   for (let i = 0; i < settings.weightCustomProperties.length; i++) {
     const item = settings.weightCustomProperties[i]
     const el = new Setting(containerEl).setName((i + 1).toString() + '.')
-    el.settingEl.style.paddingLeft = '2em'
+    el.settingEl.addClass('omnisearch-weight-property')
 
     // TODO: add autocompletion from app.metadataCache.getAllPropertyInfos()
     el.addText(text => {

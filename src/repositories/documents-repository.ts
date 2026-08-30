@@ -105,8 +105,8 @@ export class DocumentsRepository {
     // Extract the text fields from the json
     else if (isFileCanvas(path)) {
       const fileContents = await app.vault.cachedRead(file)
-      const canvas: CanvasData = fileContents ? JSON.parse(fileContents) : {}
-      let texts: string[] = []
+      const canvas = (fileContents ? JSON.parse(fileContents) : {}) as CanvasData
+      const texts: string[] = []
       // Concatenate text from the canvas fields
       for (const node of canvas.nodes ?? []) {
         if (node.type === 'text') {
@@ -124,16 +124,17 @@ export class DocumentsRepository {
     // ** Dataloom plugin **
     else if (isFileFromDataloom(path)) {
       try {
-        const data = JSON.parse(await app.vault.cachedRead(file))
+        const data: unknown = JSON.parse(await app.vault.cachedRead(file))
         // data is a json object, we recursively iterate the keys
         // and concatenate the values if the key is "markdown"
         const texts: string[] = []
-        const iterate = (obj: any) => {
-          for (const key in obj) {
-            if (typeof obj[key] === 'object') {
-              iterate(obj[key])
-            } else if (key === 'content') {
-              texts.push(obj[key])
+        const iterate = (obj: unknown): void => {
+          if (!obj || typeof obj !== 'object') return
+          for (const [key, value] of Object.entries(obj)) {
+            if (typeof value === 'object') {
+              iterate(value)
+            } else if (key === 'content' && typeof value === 'string') {
+              texts.push(value)
             }
           }
         }
@@ -162,11 +163,10 @@ export class DocumentsRepository {
     if (metadata) {
       const nonExisting = getNonExistingNotes(this.plugin.app, file, metadata)
       for (const name of nonExisting.filter(o => !this.documents.has(o))) {
-        const doc =
-          this.plugin.notesIndexer.generateIndexableNonexistingDocument(
-            name,
-            file.path
-          )
+        this.plugin.notesIndexer.generateIndexableNonexistingDocument(
+          name,
+          file.path
+        )
         // TODO: index non-existing note
       }
 
@@ -186,8 +186,12 @@ export class DocumentsRepository {
     if (this.plugin.settings.displayTitle === '#heading') {
       displayTitle = metadata?.headings?.find(h => h.level === 1)?.heading ?? ''
     } else {
+      const configuredTitle =
+        metadata?.frontmatter?.[this.plugin.settings.displayTitle]
       displayTitle =
-        metadata?.frontmatter?.[this.plugin.settings.displayTitle] ?? ''
+        typeof configuredTitle === 'string'
+          ? configuredTitle
+          : String(configuredTitle ?? '')
     }
     const tags = getTagsFromMetadata(metadata)
     return {

@@ -1,6 +1,6 @@
 import esbuild from 'esbuild'
-import { copy } from 'esbuild-plugin-copy'
 import esbuildSvelte from 'esbuild-svelte'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { builtinModules } from 'node:module'
 import path from 'path'
 import process from 'process'
@@ -13,12 +13,14 @@ if you want to view the source, please visit the github repository of this plugi
 `
 
 const prod = process.argv[2] === 'production'
+const projectRoot = process.cwd()
 
 const context = await esbuild.context({
+  absWorkingDir: projectRoot,
   banner: {
     js: banner,
   },
-  entryPoints: ['./src/main.ts'],
+  entryPoints: [path.resolve(projectRoot, 'src/main.ts')],
   bundle: true,
   external: [
     'obsidian',
@@ -36,17 +38,11 @@ const context = await esbuild.context({
     '@lezer/lr',
     ...builtinModules,
   ],
-  outfile: path.join('./dist', 'main.js'),
+  outfile: path.resolve(projectRoot, 'dist/main.js'),
   plugins: [
     esbuildSvelte({
       compilerOptions: { css: 'injected' },
       preprocess: sveltePreprocess(),
-    }),
-    copy({
-      assets: {
-        from: ['manifest.json', './assets/styles.css'],
-        to: ['./'],
-      },
     }),
   ],
   format: 'cjs',
@@ -59,7 +55,18 @@ const context = await esbuild.context({
 
 if (prod) {
   await context.rebuild()
+  await mkdir('./dist', { recursive: true })
+  await Promise.all([
+    copyFile('./manifest.json', './dist/manifest.json'),
+    copyFile('./assets/styles.css', './dist/styles.css'),
+  ])
+  await context.dispose()
   process.exit(0)
 } else {
+  await mkdir('./dist', { recursive: true })
+  await Promise.all([
+    copyFile('./manifest.json', './dist/manifest.json'),
+    copyFile('./assets/styles.css', './dist/styles.css'),
+  ])
   await context.watch()
 }

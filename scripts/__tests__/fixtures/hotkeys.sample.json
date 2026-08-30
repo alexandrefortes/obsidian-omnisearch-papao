@@ -1,0 +1,22 @@
+{
+  "global-search:open": [],
+  "example-plugin:open": [
+    {
+      "modifiers": ["Mod", "Shift"],
+      "key": "P"
+    }
+  ],
+  "workspace:close": [
+    {
+      "modifiers": ["Mod"],
+      "key": "W"
+    }
+  ],
+  "editor:toggle-source": [],
+  "omnisearch:show-modal": [
+    {
+      "modifiers": ["Mod", "Shift"],
+      "key": "F"
+    }
+  ]
+}

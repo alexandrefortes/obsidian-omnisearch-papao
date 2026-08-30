@@ -25,7 +25,12 @@ import {
   indexingStep,
   IndexingStepType,
 } from './globals'
-import { notifyOnIndexed, registerAPI } from './tools/api'
+import {
+  notifyOnIndexed,
+  registerAPI,
+  unregisterAPI,
+  type OmnisearchApi,
+} from './tools/api'
 import { Database } from './database'
 import { SearchEngine } from './search/search-engine'
 import { DocumentsRepository } from './repositories/documents-repository'
@@ -46,9 +51,10 @@ export default class OmnisearchPlugin extends Plugin {
   public readonly textProcessor = new TextProcessor(this)
   public readonly searchEngine = new SearchEngine(this)
   public readonly searchHistory = new SearchHistory(this)
+  public api?: OmnisearchApi
 
   private ribbonButton?: HTMLElement
-  private refreshIndexCallback?: (ev: FocusEvent) => any
+  private refreshIndexCallback?: EventListener
 
   constructor(app: App, manifest: PluginManifest) {
     super(app, manifest)
@@ -64,7 +70,6 @@ export default class OmnisearchPlugin extends Plugin {
       return
     }
 
-    await cleanOldCacheFiles(this.app)
     await this.database.clearOldDatabases()
 
     registerAPI(this)
@@ -149,11 +154,10 @@ export default class OmnisearchPlugin extends Plugin {
         })
       )
 
-      this.refreshIndexCallback = this.notesIndexer.refreshIndex.bind(
-        this.notesIndexer
-      )
-      addEventListener('blur', this.refreshIndexCallback!)
-      removeEventListener
+      this.refreshIndexCallback = () => {
+        void this.notesIndexer.refreshIndex()
+      }
+      addEventListener('blur', this.refreshIndexCallback)
 
       await this.executeFirstLaunchTasks()
       await this.populateIndex()
@@ -166,9 +170,10 @@ export default class OmnisearchPlugin extends Plugin {
     await this.saveData(this.settings)
   }
 
+  // Preserve Obsidian's existing awaited cache cleanup on disable.
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Preserve awaited cache cleanup used by the plugin lifecycle.
   async onunload(): Promise<void> {
-    // @ts-ignore
-    delete globalThis['omnisearch']
+    unregisterAPI(this)
 
     if (this.refreshIndexCallback) {
       removeEventListener('blur', this.refreshIndexCallback)
@@ -193,7 +198,6 @@ export default class OmnisearchPlugin extends Plugin {
   }
 
   private async populateIndex(): Promise<void> {
-    console.time('Indexing total time')
     indexingStep.set(IndexingStepType.ReadingFiles)
     const files = this.app.vault
       .getFiles()
@@ -205,12 +209,9 @@ export default class OmnisearchPlugin extends Plugin {
 
     const searchEngine = this.searchEngine
     if (isCacheEnabled()) {
-      console.time('Loading index from cache')
       indexingStep.set(IndexingStepType.LoadingCache)
       const hasCache = await searchEngine.loadCache()
-      if (hasCache) {
-        console.timeEnd('Loading index from cache')
-      }
+      if (hasCache) logVerbose('Loaded index from cache')
     }
 
     const diff = searchEngine.getDocumentsToReindex(
@@ -262,33 +263,10 @@ export default class OmnisearchPlugin extends Plugin {
       }
     }
 
-    console.timeEnd('Indexing total time')
     if (diff.toAdd.length >= 1000 && isCacheEnabled()) {
       new Notice(`Your files have been indexed.`)
     }
     indexingStep.set(IndexingStepType.Done)
     notifyOnIndexed()
-  }
-}
-
-/**
- * Read the files and feed them to Minisearch
- */
-
-async function cleanOldCacheFiles(app: App) {
-  const toDelete = [
-    `${app.vault.configDir}/plugins/omnisearch/searchIndex.json`,
-    `${app.vault.configDir}/plugins/omnisearch/notesCache.json`,
-    `${app.vault.configDir}/plugins/omnisearch/notesCache.data`,
-    `${app.vault.configDir}/plugins/omnisearch/searchIndex.data`,
-    `${app.vault.configDir}/plugins/omnisearch/historyCache.json`,
-    `${app.vault.configDir}/plugins/omnisearch/pdfCache.data`,
-  ]
-  for (const item of toDelete) {
-    if (await app.vault.adapter.exists(item)) {
-      try {
-        await app.vault.adapter.remove(item)
-      } catch (e) {}
-    }
   }
 }

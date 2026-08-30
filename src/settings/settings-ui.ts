@@ -2,7 +2,7 @@ import { Setting } from 'obsidian'
 import { showExcerpt } from '.'
 import type OmnisearchPlugin from '../main'
 import type { OmnisearchSettings } from './utils'
-import { htmlDescription, saveSettings } from './utils'
+import { br, code, description, safeLink, saveSettings } from './utils'
 
 export function injectSettingsUserInterface(
   plugin: OmnisearchPlugin,
@@ -43,8 +43,16 @@ export function injectSettingsUserInterface(
   new Setting(containerEl)
     .setName('Show embed references')
     .setDesc(
-      htmlDescription(`Some results are <a href="https://help.obsidian.md/Linking+notes+and+files/Embed+files">embedded</a> in other notes.<br>
-            This setting controls the maximum number of embeds to show in the search results. Set to 0 to disable.`)
+      description(
+        'Some results are ',
+        safeLink(
+          'embedded',
+          'https://help.obsidian.md/Linking+notes+and+files/Embed+files'
+        ),
+        ' in other notes.',
+        br(),
+        'This setting controls the maximum number of embeds to show in the search results. Set to 0 to disable.'
+      )
     )
     .addSlider(cb => {
       cb.setLimits(0, 10, 1)
@@ -71,8 +79,11 @@ export function injectSettingsUserInterface(
   new Setting(containerEl)
     .setName('Show "Create note" button')
     .setDesc(
-      htmlDescription(`Shows a button next to the search input, to create a note.
-          Acts the same as the <code>shift ↵</code> shortcut, can be useful for mobile device users.`)
+      description(
+        'Shows a button next to the search input, to create a note. Acts the same as the ',
+        code('shift ↵'),
+        ' shortcut, and can be useful for mobile device users.'
+      )
     )
     .addToggle(toggle =>
       toggle.setValue(settings.showCreateButton).onChange(async v => {

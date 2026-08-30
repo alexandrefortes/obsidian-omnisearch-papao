@@ -1,4 +1,4 @@
-import type { MetadataCache, ViewState, Vault } from 'obsidian'
+import 'obsidian'
 
 declare module 'obsidian' {
   interface MetadataCache {

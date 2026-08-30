@@ -1,4 +1,4 @@
-import { getLinkpath, Notice } from 'obsidian'
+import { getLinkpath, Notice, type TFile } from 'obsidian'
 import type OmnisearchPlugin from '../main'
 import { logVerbose } from '../tools/utils'
 
@@ -98,9 +98,9 @@ export class EmbedsRepository {
           notePath
         )
       )
-      .filter(o => !!o)
+      .filter((file): file is TFile => file !== null)
     for (const embed of embeds) {
-      this.addEmbed(embed!.path, notePath)
+      this.addEmbed(embed.path, notePath)
     }
   }
 }

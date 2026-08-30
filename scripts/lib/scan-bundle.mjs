@@ -83,6 +83,47 @@ for (const m of NET_MODULES) {
  */
 const ALLOWLIST = []
 
+const SOURCE_FORBIDDEN = [
+  { token: 'svelte:@html', re: /\{@html\b/ },
+  { token: 'DOMParser', re: /\bDOMParser\b/ },
+  { token: 'innerHTML', re: /\binnerHTML\b/ },
+  { token: 'outerHTML', re: /\bouterHTML\b/ },
+  { token: 'insertAdjacentHTML', re: /\binsertAdjacentHTML\b/ },
+  { token: 'eval', re: /(^|[^.\w])eval\s*\(/ },
+  { token: 'new Function', re: /\bnew\s+Function\s*\(/ },
+  { token: 'iframe', re: /<iframe\b|createElement\(\s*["']iframe["']/i },
+  {
+    token: 'remote-resource',
+    re: /(?:\bsrc\s*=|\burl\s*\()\s*["']?https?:\/\//i,
+  },
+  { token: 'icon-folder-hook', re: /obsidian-icon-folder|icon-utils/ },
+]
+
+function scanWithRules(text, rules) {
+  const violations = []
+  const lines = text.split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    for (const rule of rules) {
+      const match = rule.re.exec(line)
+      if (!match) continue
+      violations.push({
+        token: rule.token,
+        line: i + 1,
+        column: match.index + 1,
+        offset: match.index,
+        match: match[0].trim(),
+        text: line.trim(),
+      })
+    }
+  }
+  return { ok: violations.length === 0, violations }
+}
+
+export function scanSource(text) {
+  return scanWithRules(text, SOURCE_FORBIDDEN)
+}
+
 export function scanBundle(text) {
   const violations = []
   const lines = text.split(/\r?\n/)

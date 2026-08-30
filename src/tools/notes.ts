@@ -3,7 +3,6 @@ import {
   type CachedMetadata,
   MarkdownView,
   TFile,
-  WorkspaceLeaf,
 } from 'obsidian'
 import OmnisearchPlugin from '../main'
 import type { ResultNote } from '../globals'
@@ -154,19 +153,23 @@ export async function createNote(
       case 'current':
         pathPrefix = (app.workspace.getActiveFile()?.parent?.path ?? '') + '/'
         break
-      case 'folder':
-        pathPrefix = app.vault.getConfig('newFileFolderPath') + '/'
+      case 'folder': {
+        const configuredFolder = app.vault.getConfig('newFileFolderPath')
+        pathPrefix =
+          typeof configuredFolder === 'string' ? `${configuredFolder}/` : ''
         break
+      }
       default: // 'root'
         pathPrefix = ''
         break
     }
     await app.workspace.openLinkText(`${pathPrefix}${name}.md`, '', newLeaf)
-  } catch (e) {
-    ;(e as any).message =
-      'OmniSearch - Could not create note: ' + (e as any).message
-    console.error(e)
-    throw e
+  } catch (caught) {
+    const error =
+      caught instanceof Error ? caught : new Error(String(caught))
+    error.message = `OmniSearch - Could not create note: ${error.message}`
+    console.error(error)
+    throw error
   }
 }
 

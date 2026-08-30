@@ -15,9 +15,14 @@
   Proceed even when Obsidian is running. By default the script refuses to run
   while an Obsidian process is detected, because Obsidian caches config in memory
   and rewrites hotkeys.json on its next flush, which would clobber the transfer.
+
+.PARAMETER Vaults
+  One or more vault root directories. If omitted, the script reads
+  config/vaults.local.psd1, which is intentionally ignored by Git.
 #>
 param(
-  [switch]$Force
+  [switch]$Force,
+  [string[]]$Vaults = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,12 +30,17 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 
-# Edit this list as vaults come and go.
-$Vaults = @(
-  'C:\Users\alexa\Documents\Claude\Projects\papao'
-  'C:\Users\alexa\Documents\Claude\Projects\cognitive-processes-ontology'
-  'C:\Users\alexa\Documents\Claude\Projects\principios-empresa-de-base-tecnologica'
-)
+if ($Vaults.Count -eq 0) {
+  $localConfigPath = Join-Path $RepoRoot 'config\vaults.local.psd1'
+  if (Test-Path -LiteralPath $localConfigPath) {
+    $localConfig = Import-PowerShellDataFile -LiteralPath $localConfigPath
+    $Vaults = @($localConfig.Vaults)
+  }
+}
+
+if ($Vaults.Count -eq 0) {
+  throw "No vaults configured. Pass -Vaults <path...> or copy config/vaults.example.psd1 to config/vaults.local.psd1."
+}
 
 # --- Fix 6: refuse to run while Obsidian is open (unless -Force) ---
 $obsidian = Get-Process -Name Obsidian -ErrorAction SilentlyContinue

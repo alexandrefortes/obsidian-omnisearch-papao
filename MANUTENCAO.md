@@ -11,23 +11,23 @@
 | Comando | O quê |
 | --- | --- |
 | `pnpm build` | tsc + esbuild + guardrail; gera `dist/` |
-| `pnpm test` | Jest, 16 testes |
-| `pnpm test:scripts` | scanner do guardrail, 20 testes |
+| `pnpm test` | Jest, incluindo regressões de API, HTML e settings |
+| `pnpm test:scripts` | scanner do guardrail, 23 testes |
 | `pnpm test:sync` | transferência de atalhos, 12 casos |
 | `pnpm guardrail` | só o guardrail, sobre o `dist/main.js` atual |
 
-## Atualizar a partir do upstream
+## Manutenção independente
 
-1. `git fetch upstream`
-2. Revisar `git log --oneline master..upstream/master`.
-3. `git checkout master && git merge --ff-only upstream/master`
-4. `git checkout papao && git merge master`
-5. Resolver **todo** conflito pelo lado sem-rede (ver regra abaixo).
-6. `pnpm install && pnpm build`. O guardrail tem que passar. Rodar as três suítes de teste.
-7. Subir a versão em `manifest.json` e `manifest-beta.json` (`1.30.1-papao.1` → `1.30.2-papao.1` etc.).
-8. Atualizar `CHANGES-PAPAO.md` (arquivos tocados, data, novo `<hash>`).
-9. `powershell -NoProfile -File scripts/sync-to-vaults.ps1` e testar no Obsidian.
-10. Commit.
+O fork não acompanha automaticamente versões futuras do Omnisearch. O commit
+upstream registrado em `CHANGES-PAPAO.md` é somente a base histórica.
+
+1. Atualizar dependências de produção ou desenvolvimento em grupos pequenos.
+2. Rodar `pnpm audit`, `pnpm peers check` e todas as barreiras de validação.
+3. Nunca aceitar uma atualização que reintroduza integração externa, HTML bruto,
+   SVG arbitrário ou APIs de rede.
+4. Subir apenas o sufixo `papao.<n>` enquanto a base funcional continuar 1.30.1.
+5. Atualizar `CHANGES-PAPAO.md` e registrar o novo SHA-256 do bundle.
+6. Sincronizar primeiro em um vault de teste e depois nos vaults de uso.
 
 ## Regra inegociável
 
@@ -53,7 +53,7 @@ revise à mão; o padrão seguro é remover.
 
 ```
 pnpm build
-powershell -NoProfile -File scripts/sync-to-vaults.ps1
+powershell -NoProfile -File scripts/sync-to-vaults.ps1 -Vaults 'C:\Path\To\Vault'
 ```
 
 - Recusa rodar com o Obsidian aberto. Passe `-Force` para ignorar.
@@ -61,3 +61,5 @@ powershell -NoProfile -File scripts/sync-to-vaults.ps1
 - `data.json` só é semeado (a partir de `config/data.json.seed`) quando ainda não existe.
 - Ativar/desativar o plugin em Community Plugins é passo manual na UI.
 - **Android:** Ajustes → Sync → "Sync installed community plugins".
+- Como alternativa, copie `config/vaults.example.psd1` para o arquivo local
+  ignorado `config/vaults.local.psd1` e preencha seus próprios caminhos.

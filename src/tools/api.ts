@@ -3,7 +3,7 @@ import { Query } from '../search/query'
 import type OmnisearchPlugin from '../main'
 import { OmnisearchVaultModal } from '../components/modals'
 
-type ResultNoteApi = {
+export type ResultNoteApi = {
   score: number
   vault: string
   path: string
@@ -61,14 +61,17 @@ export function notifyOnIndexed(): void {
   onIndexedCallbacks.forEach(cb => cb())
 }
 
-let registed = false
+export type OmnisearchApi = ReturnType<typeof getApi>
+
+type ApiWindow = Window & {
+  omnisearch?: OmnisearchApi
+  omnisearchPapao?: OmnisearchApi
+}
+
+let registeredApi: OmnisearchApi | undefined
+let ownsLegacyGlobal = false
 
 export function registerAPI(plugin: OmnisearchPlugin): void {
-  if (registed) {
-    return
-  }
-  registed = true
-
   // Url scheme for obsidian://omnisearch?query=foobar
   plugin.registerObsidianProtocolHandler('omnisearch', params => {
     new OmnisearchVaultModal(plugin, params.query).open()
@@ -76,11 +79,30 @@ export function registerAPI(plugin: OmnisearchPlugin): void {
 
   const api = getApi(plugin)
 
-  // Public api
-  // @ts-ignore
-  globalThis['omnisearch'] = api
-  // Deprecated
-  ;(plugin.app as any).plugins.plugins.omnisearch.api = api
+  const apiWindow = activeWindow as ApiWindow
+  apiWindow.omnisearchPapao = api
+  ownsLegacyGlobal = apiWindow.omnisearch === undefined
+  if (ownsLegacyGlobal) apiWindow.omnisearch = api
+  registeredApi = api
+  // Deprecated API access through app.plugins.plugins[pluginId]. The registry
+  // entry is the plugin instance itself, so attach the API directly instead of
+  // looking up the upstream "omnisearch" id, which does not exist in this fork.
+  plugin.api = api
+}
+
+export function unregisterAPI(plugin: OmnisearchPlugin): void {
+  const apiWindow = activeWindow as ApiWindow
+  if (apiWindow.omnisearchPapao === plugin.api) {
+    delete apiWindow.omnisearchPapao
+  }
+  if (ownsLegacyGlobal && apiWindow.omnisearch === plugin.api) {
+    delete apiWindow.omnisearch
+  }
+  if (registeredApi === plugin.api) registeredApi = undefined
+  plugin.api = undefined
+  ownsLegacyGlobal = false
+  notified = false
+  onIndexedCallbacks = []
 }
 
 export function getApi(plugin: OmnisearchPlugin) {
@@ -103,6 +125,6 @@ export function getApi(plugin: OmnisearchPlugin) {
     unregisterOnIndexed(cb: () => void): void {
       onIndexedCallbacks = onIndexedCallbacks.filter(o => o !== cb)
     },
-    refreshIndex: plugin.notesIndexer.refreshIndex,
+    refreshIndex: (): Promise<void> => plugin.notesIndexer.refreshIndex(),
   }
 }

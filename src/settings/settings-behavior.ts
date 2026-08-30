@@ -2,7 +2,7 @@ import { Platform, Setting } from 'obsidian'
 import type OmnisearchPlugin from '../main'
 import { getCtrlKeyLabel } from '../tools/utils'
 import type { OmnisearchSettings } from './utils'
-import { htmlDescription, needsARestart, saveSettings } from './utils'
+import { accent, br, description, restartNotice, saveSettings } from './utils'
 
 export function injectSettingsBehavior(
   plugin: OmnisearchPlugin,
@@ -73,9 +73,14 @@ export function injectSettingsBehavior(
   new Setting(containerEl)
     .setName('Split CamelCaseWords')
     .setDesc(
-      htmlDescription(`Enable this if you want to be able to search for CamelCaseWords as separate words.<br/>        
-        ⚠️ <span style="color: var(--text-accent)">Changing this setting will clear the cache.</span><br>
-        ${needsARestart}`)
+      description(
+        'Enable this if you want to be able to search for CamelCaseWords as separate words.',
+        br(),
+        '⚠️ ',
+        accent('Changing this setting will clear the cache.'),
+        br(),
+        restartNotice()
+      )
     )
     .addToggle(toggle =>
       toggle.setValue(settings.splitCamelCase).onChange(async v => {

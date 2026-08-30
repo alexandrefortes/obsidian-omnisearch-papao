@@ -2,8 +2,7 @@ import type { QueryCombination } from 'minisearch'
 import { BRACKETS_AND_SPACE, SPACE_OR_PUNCTUATION } from '../globals'
 import { logVerbose, splitCamelCase, splitHyphens } from '../tools/utils'
 import type OmnisearchPlugin from '../main'
-
-const markdownLinkExtractor = require('markdown-link-extractor')
+import markdownLinkExtractor from 'markdown-link-extractor'
 
 export class Tokenizer {
   constructor(private plugin: OmnisearchPlugin) {}

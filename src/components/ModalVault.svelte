@@ -41,7 +41,8 @@
 
   let selectedIndex = $state(0)
   let historySearchIndex = 0
-  let searchQuery = $state(previousQuery ?? '')
+  const initialQuery = (): string => previousQuery ?? ''
+  let searchQuery = $state(initialQuery())
   let resultNotes: ResultNote[] = $state([])
   let query: Query
   let indexingStepDesc = $state('')

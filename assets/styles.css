@@ -59,6 +59,18 @@
   margin-inline-start: 0.5em;
 }
 
+.omnisearch-result__body--preserve-lines {
+  white-space: pre-line;
+}
+
+.omnisearch-setting-accent {
+  color: var(--text-accent);
+}
+
+.omnisearch-weight-property {
+  padding-left: 2em;
+}
+
 .omnisearch-result__embed {
   margin-left: 1em;
 }

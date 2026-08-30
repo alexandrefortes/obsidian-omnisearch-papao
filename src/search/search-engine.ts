@@ -50,7 +50,7 @@ export class SearchEngine {
       this.indexedDocuments = new Map(cache.paths.map(o => [o.path, o.mtime]))
       return true
     }
-    console.log('Omnisearch - No cache found')
+    logVerbose('Omnisearch - No cache found')
     return false
   }
 

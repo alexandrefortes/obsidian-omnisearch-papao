@@ -4,7 +4,7 @@ Este arquivo cumpre a GPL-3.0 §5(a): registra quais arquivos foram
 modificados em relação ao upstream e quando.
 
 - **Upstream:** `scambier/obsidian-omnisearch`, tag `1.30.1`, commit `7ca477d`
-- **Fork:** `omnisearch-papao`, versão `1.30.1-papao.1`
+- **Fork:** `omnisearch-papao`, versão `1.30.1-papao.3`
 - **Autor do fork:** Alexandre Fortes ("Papão")
 - **Data:** 2026-08-30
 
@@ -21,6 +21,7 @@ A busca em arquivos `.md` e texto puro é idêntica à do upstream.
 | Gancho do segmentador CJK (`cm-chs-patch`) | `src/search/tokenizer.ts` |
 | Widgets de doação (iframe do GitHub Sponsors, img do Ko-fi; ambos carregavam recursos remotos na tela de configurações) | `src/settings/index.ts`; `fundingUrl` removido de `manifest.json` e `manifest-beta.json` |
 | Texto/comentários residuais citando as integrações removidas | `src/settings/settings-ui.ts`, `src/tools/notes.ts`, bloco comentado morto em `src/main.ts` |
+| Integração Icon Folder e injeção de SVG arbitrário | apagado `src/tools/icon-utils.ts`; simplificado `src/components/ResultItemVault.svelte` para `setIcon()` nativo |
 | Automação de release do upstream | apagado `.github/workflows/release.yml` |
 
 ## Alterado
@@ -32,12 +33,11 @@ A busca em arquivos `.md` e texto puro é idêntica à do upstream.
 | Nome do IndexedDB: `omnisearch/cache/<appId>` → `omnisearch-papao/cache/<appId>` | `src/database.ts` |
 | Chave do localStorage: `omnisearch-disabled` → `omnisearch-papao-disabled` | `src/globals.ts` |
 
-### `minAppVersion` mantido em `1.7.2`
+### `minAppVersion` corrigido para `1.8.7`
 
-É o valor que o upstream de fato publica no manifesto da tag `1.30.1`. Um
-fork que só remove código não pode exigir uma API mais nova do Obsidian.
-O `versions.json` do upstream diz `1.13.3` para a 1.30.1, mas o próprio
-manifesto do upstream discorda. Não "corrigir" isso.
+O fork usa `App.loadLocalStorage` e `App.saveLocalStorage`, disponíveis a partir
+do Obsidian 1.8.7. O manifesto anterior declarava 1.7.2 e prometia
+compatibilidade que o código não podia garantir.
 
 ## Adicionado
 
@@ -52,23 +52,73 @@ manifesto do upstream discorda. Não "corrigir" isso.
 - **Recall de CJK menor:** sem o segmentador, texto chinês não é mais quebrado em palavras. Instalar `cm-chs-patch` não ajuda mais.
 - **Índice do zero no primeiro uso:** por causa do novo nome de banco, o fork não compartilha mais o IndexedDB do plugin oficial (o compartilhamento fazia os dois sobrescreverem o índice um do outro). O fork reconstrói o próprio índice na primeira execução.
 
+## Correções do fork
+
+### `1.30.1-papao.3` — 2026-08-30
+
+- Eliminada a renderização de conteúdo do vault com `{@html}`. Títulos,
+  caminhos e excerpts agora são segmentos de texto escapados pelo Svelte.
+- Removidos `DOMParser`, HTML genérico nas descrições de settings e SVG bruto.
+- Removida a integração não documentada com Icon Folder; permanecem os ícones
+  nativos do Obsidian.
+- O fork não apaga mais arquivos de cache pertencentes ao plugin oficial.
+- API tipada e protegida contra colisão: não sobrescreve nem remove a API global
+  de outra instalação e pode ser registrada novamente após unload.
+- Guardrail passa a varrer todos os arquivos no filesystem, inclusive não
+  rastreados, e também bloqueia sinks de HTML, recursos remotos e execução
+  dinâmica de código.
+- Corrigidos o warning Svelte e o piso de compatibilidade do Obsidian.
+- Dependências auditadas sem advisories conhecidos; ferramentas de build e
+  teste alinhadas e `esbuild` atualizado.
+- Scripts públicos não contêm caminhos pessoais e o teste de hotkeys usa uma
+  fixture sanitizada.
+
+### `1.30.1-papao.2` — 2026-08-30
+
+- Corrigido o registro da API legada para anexá-la à instância
+  `omnisearch-papao`, em vez de procurar o ID `omnisearch` do plugin oficial.
+  Sem o plugin oficial instalado, essa referência antiga impedia a ativação com
+  `TypeError: Cannot set properties of undefined (setting 'api')`.
+- Adicionado teste de regressão para a ativação sem o ID do upstream presente.
+
 ## O que o guardrail cobre
 
 Varre o `dist/main.js` construído em busca de `createServer`/`createSecureServer`,
 `http.request`, `https.request`, `XMLHttpRequest`, `new WebSocket`,
 `new EventSource`, `sendBeacon`, `requestUrl`, `fetch(` puro,
 `globalThis|window|self .fetch(`, e `require`/`from`/`import()`/import
-por efeito colateral de `http, https, http2, net, tls, dgram, dns`; e faz
-`git grep` em `src/` por `github.com/sponsors`, `ko-fi.com`,
+por efeito colateral de `http, https, http2, net, tls, dgram, dns`; e percorre
+diretamente `src/` e `assets/` por `github.com/sponsors`, `ko-fi.com`,
 `getTextExtractor`, `getAIImageAnalyzer`, `getChsSegmenter`, `api-server`,
 `httpApiEnabled`, `DANGER_httpHost`, `requestUrl`.
 
-Defende contra **reintrodução acidental** (um merge, um bump de dependência),
-**não** contra ofuscação deliberada de quem já controla o código-fonte. Se
-`git` não estiver disponível, o guardrail falha em vez de pular a varredura
-do fonte silenciosamente.
+Também bloqueia `{@html}`, `DOMParser`, `innerHTML`, `outerHTML`,
+`insertAdjacentHTML`, `eval`, `new Function`, iframes, recursos HTTP declarativos
+e o hook do Icon Folder.
 
-## Hash de release
+Defende contra **reintrodução acidental** (uma edição ou bump de dependência),
+**não** contra ofuscação deliberada de quem já controla o código-fonte. Se
+o filesystem não puder ser lido, o guardrail falha em vez de pular a varredura.
+
+## Hashes de release
+
+### `1.30.1-papao.3`
+
+SHA-256 de `dist/main.js` (build de 2026-08-30, 700935 bytes):
+
+```
+F83C0705B2FB039B2E8A8BA1ED2C31F58CE84044FA171109A9EC9106D12A1CC2
+```
+
+### `1.30.1-papao.2`
+
+SHA-256 de `dist/main.js` (build de 2026-08-30, 703384 bytes):
+
+```
+EFD6879F52D0000BD6C4D69A39125DC3937C113D305AE865946374761A9EBFF3
+```
+
+### `1.30.1-papao.1`
 
 SHA-256 de `dist/main.js` (build de 2026-08-30, 703415 bytes):
 

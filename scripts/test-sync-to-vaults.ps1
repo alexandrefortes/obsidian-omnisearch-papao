@@ -214,40 +214,34 @@ try {
 Assert $threw "invalid JSON throws"
 Assert ($err11 -like "*case11-bad.json*") "the error message names the offending file"
 
-# --- round-trip fidelity: real papao vault hotkeys.json as a fixture (copied, never edited) ---
-"case 12: round-trip fidelity against the real papao hotkeys.json"
-$realHk = 'C:\Users\alexa\Documents\Claude\Projects\papao\.obsidian\hotkeys.json'
-if (Test-Path -LiteralPath $realHk) {
-  $fixDir = Join-Path $tmp 'papao-copy\.obsidian'
-  New-Item -ItemType Directory -Path $fixDir | Out-Null
-  $hk12 = Join-Path $fixDir 'hotkeys.json'
-  Copy-Item -LiteralPath $realHk -Destination $hk12
-  $orig = Get-Content $hk12 -Raw | ConvertFrom-Json
-  $origNonOmni = @($orig.PSObject.Properties.Name | Where-Object { -not $_.StartsWith('omnisearch:', [System.StringComparison]::Ordinal) })
+# --- round-trip fidelity: sanitized public fixture ---
+"case 12: round-trip fidelity against the sanitized fixture"
+$fixture = Join-Path $PSScriptRoot '__tests__\fixtures\hotkeys.sample.json'
+$fixDir = Join-Path $tmp 'fixture-copy\.obsidian'
+New-Item -ItemType Directory -Path $fixDir | Out-Null
+$hk12 = Join-Path $fixDir 'hotkeys.json'
+Copy-Item -LiteralPath $fixture -Destination $hk12
+$orig = Get-Content $hk12 -Raw | ConvertFrom-Json
+$origNonOmni = @($orig.PSObject.Properties.Name | Where-Object { -not $_.StartsWith('omnisearch:', [System.StringComparison]::Ordinal) })
 
-  Move-OmnisearchHotkeys -HotkeysPath $hk12 -BackupDir $bak
-  $new = Get-Content $hk12 -Raw | ConvertFrom-Json
+Move-OmnisearchHotkeys -HotkeysPath $hk12 -BackupDir $bak
+$new = Get-Content $hk12 -Raw | ConvertFrom-Json
 
-  foreach ($k in $origNonOmni) {
-    $a = $orig.$k | ConvertTo-Json -Depth 10 -Compress
-    $b = $new.$k  | ConvertTo-Json -Depth 10 -Compress
-    Assert ($a -eq $b) "non-omnisearch key '$k' survived with an identical value"
-  }
-  Assert ($new.PSObject.Properties.Name -contains 'global-search:open') "global-search:open still present"
-  Assert (@($new.'global-search:open').Count -eq 0) "global-search:open is still []"
-  $sw = $new.'darlal-switcher-plus:switcher-plus:open'
-  Assert ($null -ne $sw) "darlal-switcher-plus:switcher-plus:open still present"
-  Assert (@($sw[0].modifiers).Count -eq 2) "darlal-switcher-plus keeps both modifiers"
-  Assert ((@($sw[0].modifiers) -contains 'Mod') -and (@($sw[0].modifiers) -contains 'Shift')) "darlal-switcher-plus modifiers are still Mod+Shift"
-  if ($orig.PSObject.Properties.Name -contains 'omnisearch:show-modal') {
-    Assert ($new.PSObject.Properties.Name -contains 'omnisearch-papao:show-modal') "omnisearch:show-modal was transferred"
-    Assert ("$($new.'omnisearch-papao:show-modal' | ConvertTo-Json -Compress -Depth 10)" -eq "$($orig.'omnisearch:show-modal' | ConvertTo-Json -Compress -Depth 10)") "transferred value byte-identical"
-  }
-  node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" $hk12
-  Assert ($LASTEXITCODE -eq 0) "fixture output is Node-parseable"
-} else {
-  "  skip: real papao hotkeys.json not found"
+foreach ($k in $origNonOmni) {
+  $a = $orig.$k | ConvertTo-Json -Depth 10 -Compress
+  $b = $new.$k  | ConvertTo-Json -Depth 10 -Compress
+  Assert ($a -eq $b) "non-omnisearch key '$k' survived with an identical value"
 }
+Assert ($new.PSObject.Properties.Name -contains 'global-search:open') "global-search:open still present"
+Assert (@($new.'global-search:open').Count -eq 0) "global-search:open is still []"
+$example = $new.'example-plugin:open'
+Assert ($null -ne $example) "example-plugin:open still present"
+Assert (@($example[0].modifiers).Count -eq 2) "example plugin keeps both modifiers"
+Assert ((@($example[0].modifiers) -contains 'Mod') -and (@($example[0].modifiers) -contains 'Shift')) "example plugin modifiers are still Mod+Shift"
+Assert ($new.PSObject.Properties.Name -contains 'omnisearch-papao:show-modal') "omnisearch:show-modal was transferred"
+Assert ("$($new.'omnisearch-papao:show-modal' | ConvertTo-Json -Compress -Depth 10)" -eq "$($orig.'omnisearch:show-modal' | ConvertTo-Json -Compress -Depth 10)") "transferred value byte-identical"
+node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" $hk12
+Assert ($LASTEXITCODE -eq 0) "fixture output is Node-parseable"
 
 "ALL PASS"
 }

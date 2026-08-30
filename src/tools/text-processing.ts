@@ -5,6 +5,11 @@ import { Notice } from 'obsidian'
 import { escapeRegExp } from 'es-toolkit'
 import type OmnisearchPlugin from '../main'
 
+export type HighlightSegment = {
+  text: string
+  highlighted: boolean
+}
+
 export class TextProcessor {
   private highlightRegexCache = new Map<string, RegExp>()
 
@@ -18,22 +23,25 @@ export class TextProcessor {
   }
 
   /**
-   * Wraps the matches in the text with a <span> element and a highlight class
+   * Splits text into plain and highlighted segments. Consumers must render the
+   * segment text through their framework's normal escaping rules.
    * @param text
    * @param matches
-   * @returns The html string with the matches highlighted
+   * @returns Plain-text segments with highlight metadata
    */
-  public highlightText(text: string, matches: SearchMatch[]): string {
-    const highlightClass = `suggestion-highlight omnisearch-highlight ${
-      this.plugin.settings.highlight ? 'omnisearch-default-highlight' : ''
-    }`
+  public highlightText(
+    text: string,
+    matches: SearchMatch[]
+  ): HighlightSegment[] {
+    const plain = (): HighlightSegment[] => [
+      { text, highlighted: false },
+    ]
+    const matchTexts = [...new Set(matches.map(m => m.match).filter(Boolean))]
+    if (!matchTexts.length) return plain()
 
-    if (!matches.length) {
-      return text
-    }
     try {
-      const cacheKey = matches
-        .map(m => escapeRegExp(m.match))
+      const cacheKey = matchTexts
+        .map(escapeRegExp)
         .sort()
         .join('|')
 
@@ -43,13 +51,27 @@ export class TextProcessor {
         this.highlightRegexCache.set(cacheKey, regex)
       }
 
-      return text.replace(
-        regex,
-        `<span class="${highlightClass}">$1</span>`
-      )
+      regex.lastIndex = 0
+      const segments: HighlightSegment[] = []
+      let cursor = 0
+      let match: RegExpExecArray | null
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > cursor) {
+          segments.push({
+            text: text.slice(cursor, match.index),
+            highlighted: false,
+          })
+        }
+        segments.push({ text: match[0], highlighted: true })
+        cursor = match.index + match[0].length
+      }
+      if (cursor < text.length) {
+        segments.push({ text: text.slice(cursor), highlighted: false })
+      }
+      return segments.length ? segments : plain()
     } catch (e) {
       console.error('Omnisearch - Error in highlightText()', e)
-      return text
+      return plain()
     }
   }
 
@@ -81,7 +103,6 @@ export class TextProcessor {
     words: string[],
     query?: Query
   ): SearchMatch[] {
-    words = words.map(escapeHTML)
     const reg = this.stringsToRegex(words)
     const originalText = text
     // text = text.toLowerCase().replace(new RegExp(SEPARATORS, 'gu'), ' ')
@@ -90,7 +111,7 @@ export class TextProcessor {
     }
     const startTime = new Date().getTime()
     let match: RegExpExecArray | null = null
-    let matches: SearchMatch[] = []
+    const matches: SearchMatch[] = []
     let count = 0
     while ((match = reg.exec(text)) !== null) {
       // Avoid infinite loops, stop looking after 100 matches or if we're taking too much time
@@ -124,7 +145,7 @@ export class TextProcessor {
     return matches
   }
 
-  public makeExcerpt(content: string, offset: number): string {
+  private makeExcerptTextInternal(content: string, offset: number): string {
     const settings = this.plugin.settings
     try {
       const pos = offset ?? -1
@@ -153,12 +174,6 @@ export class TextProcessor {
         }
       }
 
-      content = escapeHTML(content)
-
-      if (settings.renderLineReturnInExcerpts) {
-        content = content.trim().replaceAll('\n', '<br>')
-      }
-
       return content
     } catch (e) {
       new Notice(
@@ -168,6 +183,23 @@ export class TextProcessor {
       console.error(e)
       return ''
     }
+  }
+
+  /** Returns raw excerpt text for safe framework rendering. */
+  public makeExcerptText(content: string, offset: number): string {
+    return this.makeExcerptTextInternal(content, offset)
+  }
+
+  /**
+   * Legacy API representation. The returned value is safe HTML and preserves
+   * the historical <br> behavior expected by API consumers.
+   */
+  public makeExcerpt(content: string, offset: number): string {
+    let excerpt = escapeHTML(this.makeExcerptTextInternal(content, offset))
+    if (this.plugin.settings.renderLineReturnInExcerpts) {
+      excerpt = excerpt.trim().replaceAll('\n', '<br>')
+    }
+    return excerpt
   }
 }
 

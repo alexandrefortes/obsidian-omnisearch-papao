@@ -52,6 +52,8 @@ const Platform = {
   isLinux: false,
 }
 
+globalThis.activeWindow = globalThis.window
+
 module.exports = {
   parseFrontMatterAliases,
   getAllTags,
