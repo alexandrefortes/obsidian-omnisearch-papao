@@ -44,8 +44,7 @@ export function injectSettingsUserInterface(
     .setName('Show embed references')
     .setDesc(
       htmlDescription(`Some results are <a href="https://help.obsidian.md/Linking+notes+and+files/Embed+files">embedded</a> in other notes.<br>
-            This setting controls the maximum number of embeds to show in the search results. Set to 0 to disable.<br>
-            Also works with Text Extractor for embedded images and documents.`)
+            This setting controls the maximum number of embeds to show in the search results. Set to 0 to disable.`)
     )
     .addSlider(cb => {
       cb.setLimits(0, 10, 1)

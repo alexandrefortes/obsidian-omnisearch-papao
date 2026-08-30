@@ -91,7 +91,7 @@ export class Tokenizer {
   }
 
   private tokenizeChsWord(tokens: string[]): string[] {
-    // Papão fork: no external CJK segmenter dependency.
+    // Papão fork: no external CJK word-splitting dependency.
     return tokens
   }
 }

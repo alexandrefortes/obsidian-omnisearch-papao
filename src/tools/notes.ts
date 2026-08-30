@@ -12,7 +12,7 @@ import type { ResultNote } from '../globals'
  * Extracts the PDF page number from content based on the offset, looking for page markers in format: `^# Page N^page=N$`
  */
 function getPdfPageFromOffset(content: string, offset: number): number | null {
-  // return early if the inputs do not look valid (e.g. if text extractor does not support Page markers)
+  // return early if the inputs do not look valid (e.g. if the content has no Page markers)
   if (!content.includes('# Page ') || offset > content.length) return null
 
   // We're looking for the last # Page marker, set search space to all text prior to our match
