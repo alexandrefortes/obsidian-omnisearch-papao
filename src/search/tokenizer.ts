@@ -1,5 +1,5 @@
 import type { QueryCombination } from 'minisearch'
-import { BRACKETS_AND_SPACE, chsRegex, SPACE_OR_PUNCTUATION } from '../globals'
+import { BRACKETS_AND_SPACE, SPACE_OR_PUNCTUATION } from '../globals'
 import { logVerbose, splitCamelCase, splitHyphens } from '../tools/utils'
 import type OmnisearchPlugin from '../main'
 
@@ -91,10 +91,7 @@ export class Tokenizer {
   }
 
   private tokenizeChsWord(tokens: string[]): string[] {
-    const segmenter = this.plugin.getChsSegmenter()
-    if (!segmenter) return tokens
-    return tokens.flatMap(word =>
-      chsRegex.test(word) ? segmenter.cut(word, { search: true }) : [word]
-    )
+    // Papão fork: no external CJK segmenter dependency.
+    return tokens
   }
 }

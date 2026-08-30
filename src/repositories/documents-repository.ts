@@ -10,9 +10,6 @@ import {
   getTagsFromMetadata,
   isFileCanvas,
   isFileFromDataloom,
-  isFileImage,
-  isFileOffice,
-  isFilePDF,
   logVerbose,
   removeDiacritics,
   stripMarkdownCharacters,
@@ -98,9 +95,6 @@ export class DocumentsRepository {
     if (!(file instanceof TFile)) throw new Error(`Not a TFile: "${path}"`)
     let content: string | null = null
 
-    const extractor = this.plugin.getTextExtractor()
-    const aiImageAnalyzer = this.plugin.getAIImageAnalyzer()
-
     // ** Plain text **
     // Just read the file content
     if (this.plugin.notesIndexer.isFilePlaintext(path)) {
@@ -151,43 +145,8 @@ export class DocumentsRepository {
       }
     }
 
-    // ** Image **
-    else if (isFileImage(path)) {
-      // AI Image Analyzer
-      if (
-        this.plugin.settings.aiImageIndexing &&
-        aiImageAnalyzer?.canBeAnalyzed(file)
-      ) {
-        content = await aiImageAnalyzer.analyzeImage(file)
-      }
-
-      // Text Extractor
-      else if (
-        this.plugin.settings.imagesIndexing &&
-        extractor?.canFileBeExtracted(path)
-      ) {
-        content = await extractor.extractText(file)
-      }
-    }
-    // ** PDF **
-    else if (
-      isFilePDF(path) &&
-      this.plugin.settings.PDFIndexing &&
-      extractor?.canFileBeExtracted(path)
-    ) {
-      content = await extractor.extractText(file)
-    }
-
-    // ** Office document **
-    else if (
-      isFileOffice(path) &&
-      this.plugin.settings.officeIndexing &&
-      extractor?.canFileBeExtracted(path)
-    ) {
-      content = await extractor.extractText(file)
-    }
-
-    // ** Unsupported files **
+    // ** Unsupported files (images, PDFs, office docs, etc.) **
+    // Papão fork: no external extractors — index the path only.
     else if (this.plugin.notesIndexer.isFilenameIndexable(path)) {
       content = file.path
     }

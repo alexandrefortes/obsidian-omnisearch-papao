@@ -8,8 +8,6 @@ export function injectSettingsIndexing(
   settings: OmnisearchSettings,
   containerEl: HTMLElement
 ) {
-  const textExtractor = plugin.getTextExtractor()
-  const aiImageAnalyzer = plugin.getAIImageAnalyzer()
   const database = plugin.database
 
   const clearCacheDebounced = debounce(async () => {
@@ -20,85 +18,10 @@ export function injectSettingsIndexing(
     .setName('Indexing')
     .setHeading()
     .setDesc(
-      htmlDescription(`<div style="margin-top: 1em; color: var(--text-accent)">⚠️ Changing indexing settings will clear the cache, and requires a restart of Obsidian.</div><br/>
-        ${
-          textExtractor
-            ? `👍 You have installed <a href="https://github.com/scambier/obsidian-text-extractor">Text Extractor</a>, Omnisearch can use it to index PDFs and images contents.
-            <br />Text extraction only works on desktop, but the cache can be synchronized with your mobile device.`
-            : `⚠️ Omnisearch requires <a href="https://github.com/scambier/obsidian-text-extractor">Text Extractor</a> to index PDFs and images.`
-        }
-        ${
-          aiImageAnalyzer
-            ? `<br/>👍 You have installed <a href="https://github.com/Swaggeroo/obsidian-ai-image-analyzer">AI Image Analyzer</a>, Omnisearch can use it to index images contents with AI.`
-            : `<br/>⚠️ Omnisearch requires <a href="https://github.com/Swaggeroo/obsidian-ai-image-analyzer">AI Image Analyzer</a> to index images with AI.`
-        }`)
-    )
-
-  // PDF Indexing
-  new Setting(containerEl)
-    .setName(`PDFs content indexing ${textExtractor ? '' : '⚠️ Disabled'}`)
-    .setDesc(
       htmlDescription(
-        `Omnisearch will use Text Extractor to index the content of your PDFs.`
+        `<div style="margin-top: 1em; color: var(--text-accent)">⚠️ Changing indexing settings will clear the cache, and requires a restart of Obsidian.</div>`
       )
     )
-    .addToggle(toggle =>
-      toggle.setValue(settings.PDFIndexing).onChange(async v => {
-        await database.clearCache()
-        settings.PDFIndexing = v
-        await saveSettings(plugin)
-      })
-    )
-    .setDisabled(!textExtractor)
-
-  // Images Indexing
-  new Setting(containerEl)
-    .setName(`Images OCR indexing ${textExtractor ? '' : '⚠️ Disabled'}`)
-    .setDesc(
-      htmlDescription(
-        `Omnisearch will use Text Extractor to OCR your images and index their content.`
-      )
-    )
-    .addToggle(toggle =>
-      toggle.setValue(settings.imagesIndexing).onChange(async v => {
-        await database.clearCache()
-        settings.imagesIndexing = v
-        await saveSettings(plugin)
-      })
-    )
-    .setDisabled(!textExtractor)
-
-  // Office Documents Indexing
-  const indexOfficesDesc = htmlDescription(
-    `Omnisearch will use Text Extractor to index the content of your office documents (currently <pre style="display:inline">.docx</pre> and <pre style="display:inline">.xlsx</pre>).`
-  )
-  new Setting(containerEl)
-    .setName(`Documents content indexing ${textExtractor ? '' : '⚠️ Disabled'}`)
-    .setDesc(indexOfficesDesc)
-    .addToggle(toggle =>
-      toggle.setValue(settings.officeIndexing).onChange(async v => {
-        await database.clearCache()
-        settings.officeIndexing = v
-        await saveSettings(plugin)
-      })
-    )
-    .setDisabled(!textExtractor)
-
-  // AI Images Indexing
-  const aiIndexImagesDesc =
-    htmlDescription(`Omnisearch will use AI Image Analyzer to index the content of your images with AI.<br/>
-    ⚠️ <span style="color: var(--text-accent)">If both AI Image Analyzer and Text Extractor are enabled, Text Extractor will only be used as a fallback.</span>`)
-  new Setting(containerEl)
-    .setName(`Images AI indexing ${aiImageAnalyzer ? '' : '⚠️ Disabled'}`)
-    .setDesc(aiIndexImagesDesc)
-    .addToggle(toggle =>
-      toggle.setValue(settings.aiImageIndexing).onChange(async v => {
-        await database.clearCache()
-        settings.aiImageIndexing = v
-        await saveSettings(plugin)
-      })
-    )
-    .setDisabled(!aiImageAnalyzer)
 
   // Index filenames of unsupported files
   new Setting(containerEl)

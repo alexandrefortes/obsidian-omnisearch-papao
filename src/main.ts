@@ -24,8 +24,6 @@ import {
   EventNames,
   indexingStep,
   IndexingStepType,
-  type TextExtractorApi,
-  type AIImageAnalyzerAPI,
 } from './globals'
 import { notifyOnIndexed, registerAPI } from './tools/api'
 import { Database } from './database'
@@ -199,30 +197,6 @@ export default class OmnisearchPlugin extends Plugin {
     if (this.ribbonButton) {
       this.ribbonButton.parentNode?.removeChild(this.ribbonButton)
     }
-  }
-
-  /**
-   * Plugin dependency - Chs Patch for Chinese word segmentation
-   * @returns
-   */
-  public getChsSegmenter(): any | undefined {
-    return (this.app as any).plugins?.plugins?.['cm-chs-patch']
-  }
-
-  /**
-   * Plugin dependency - Text Extractor
-   * @returns
-   */
-  public getTextExtractor(): TextExtractorApi | undefined {
-    return (this.app as any).plugins?.plugins?.['text-extractor']?.api
-  }
-
-  /**
-   * Plugin dependency - Ai Image Analyzer
-   * @returns
-   */
-  public getAIImageAnalyzer(): AIImageAnalyzerAPI | undefined {
-    return (this.app as any).plugins?.plugins?.['ai-image-analyzer']?.api
   }
 
   private async populateIndex(): Promise<void> {

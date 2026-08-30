@@ -69,14 +69,6 @@ export interface OmnisearchSettings extends WeightingSettings {
   indexFilesWithoutExtension: boolean
   /** Custom title field */
   displayTitle: string
-  /** Enable PDF indexing */
-  PDFIndexing: boolean
-  /** Enable Images indexing */
-  imagesIndexing: boolean
-  /** Enable Office documents indexing */
-  officeIndexing: boolean
-  /** Enable image ai indexing */
-  aiImageIndexing: boolean
 
   /** Enable indexing of unknown files */
   unsupportedFilesIndexing: 'yes' | 'no' | 'default'
