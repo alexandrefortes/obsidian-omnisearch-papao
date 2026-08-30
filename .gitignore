@@ -1,0 +1,25 @@
+# vscode
+.vscode
+
+# Intellij
+*.iml
+.idea
+
+# npm
+node_modules
+
+# Exclude sourcemaps
+*.map
+
+# obsidian
+data.json
+config/vaults.local.psd1
+
+# Exclude macOS Finder (System Explorer) View States
+.DS_Store
+
+dist
+.pnpm-debug.log
+coverage
+package-lock.json
+Doc Omnisearch/.obsidian
