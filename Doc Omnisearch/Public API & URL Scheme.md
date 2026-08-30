@@ -49,21 +49,6 @@ dv.table(['File', 'Score'], arr.map(o => [dv.fileLink(o.path), Math.round(o.scor
 ```
 ~~~
 
-## HTTP Server API
-
-For our most tech-savvy users, Omnisearch comes with a simple HTTP server. That makes it possible to query Omnisearch from 3rd-party applications running on your computer.
-
-```
-GET http://localhost:51361/search?q=your%20query
-```
-
-This will return a JSON array of `ResultNoteApi`, exactly like the "internal" API.
-
-> [!Important]
-> The HTTP Server must be activated in Omnisearch settings. It is not accessible outside of localhost. The server is automatically stopped when closing Obsidian.
-> 
-> This feature is not available on mobile.
-
-**Usage example: [[Inject Omnisearch results into your search engine]]**
-
+> [!note] Fork Papão
+> O servidor HTTP embutido foi removido neste fork. Restam o `globalThis['omnisearch']` e o protocolo `obsidian://omnisearch`.
 
