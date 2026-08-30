@@ -8,6 +8,7 @@
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production && node scripts/verificar-sem-rede.mjs",
     "guardrail": "node scripts/verificar-sem-rede.mjs",
     "test:scripts": "node --test scripts/__tests__/**/*.mjs",
+    "test:sync": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-sync-to-vaults.ps1",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint .",
     "version": "node version-bump.mjs",
