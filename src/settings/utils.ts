@@ -63,6 +63,7 @@ export const safeLink = (text: string, href: string): DescriptionNode => ({
 
 export interface WeightingSettings {
   weightBasename: number
+  weightFilenameRegex: number
   weightDirectory: number
   weightH1: number
   weightH2: number
@@ -81,6 +82,7 @@ export function isCacheEnabled(): boolean {
   return !Platform.isIosApp && settings.useCache
 }
 export interface OmnisearchSettings extends WeightingSettings {
+  filenameRegex: string
   weightCustomProperties: { name: string; weight: number }[]
   /** Enables caching to speed up indexing */
   useCache: boolean

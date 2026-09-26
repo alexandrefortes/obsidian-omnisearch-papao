@@ -110,6 +110,8 @@ export function getDefaultSettings(app: App): OmnisearchSettings {
     fuzziness: '1',
 
     weightBasename: 10,
+    weightFilenameRegex: 1,
+    filenameRegex: '',
     weightDirectory: 7,
     weightH1: 6,
     weightH2: 5,

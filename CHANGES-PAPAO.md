@@ -54,6 +54,22 @@ compatibilidade que o código não podia garantir.
 
 ## Correções do fork
 
+### `1.30.1-papao.4` — 2026-09-26
+
+- Adicionada regra configurável de peso por regex do nome do arquivo na seção
+  **Results weighting**. A regex ignora diretório/extensão e não diferencia
+  maiúsculas de minúsculas; peso `1` mantém o score original.
+- Configurações antigas recebem padrão vazio/peso `1`, sem sobrescrever dados
+  existentes do vault.
+- Padrões inválidos são mostrados na interface e ignorados na busca. Limite de
+  128 caracteres e rejeição conservadora de repetição aninhada/excessiva evitam
+  padrões comuns de backtracking caro.
+- Arquivos alterados: `package.json`, `manifest.json`, `manifest-beta.json`,
+  `versions.json`, `src/settings/index.ts`, `src/settings/settings-weighting.ts`,
+  `src/settings/utils.ts`, `src/search/search-engine.ts` e novo
+  `src/search/filename-regex.ts`; testes em
+  `src/__tests__/filename-regex-tests.ts`.
+
 ### `1.30.1-papao.3` — 2026-08-30
 
 - Eliminada a renderização de conteúdo do vault com `{@html}`. Títulos,

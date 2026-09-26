@@ -4,6 +4,7 @@ import type OmnisearchPlugin from '../main'
 import { getDefaultSettings } from './index'
 import type { OmnisearchSettings, WeightingSettings } from './utils'
 import { saveSettings } from './utils'
+import { compileFilenameRegex } from '../search/filename-regex'
 
 export function injectSettingsWeighting(
   plugin: OmnisearchPlugin,
@@ -33,6 +34,39 @@ export function injectSettingsWeighting(
       `File name & declared aliases (default: ${defaultSettings.weightBasename})`
     )
     .addSlider(cb => weightSlider(cb, 'weightBasename'))
+
+  const filenameRegexSetting = new Setting(containerEl)
+    .setName('Filename regex')
+    .setDesc('Match against the filename without its extension or folder path. Example: ^\\+')
+    .addText(text => {
+      text
+        .setPlaceholder('^\\+')
+        .setValue(settings.filenameRegex)
+        .onChange(async value => {
+          settings.filenameRegex = value
+          const { error } = compileFilenameRegex(value)
+          filenameRegexSetting.setDesc(
+            error ?? 'Match against the filename without its extension or folder path. Example: ^\\+'
+          )
+          await saveSettings(plugin)
+        })
+    })
+
+  const { error: filenameRegexError } = compileFilenameRegex(settings.filenameRegex)
+  if (filenameRegexError) filenameRegexSetting.setDesc(filenameRegexError)
+
+  new Setting(containerEl)
+    .setName(`Filename regex weight (default: ${defaultSettings.weightFilenameRegex})`)
+    .setDesc('1 leaves ranking unchanged. Values above 1 boost matches; values below 1 downrank them.')
+    .addSlider(cb =>
+      cb.setLimits(0.1, 10, 0.1)
+        .setValue(settings.weightFilenameRegex)
+        .setDynamicTooltip()
+        .onChange(async value => {
+          settings.weightFilenameRegex = value
+          await saveSettings(plugin)
+        })
+    )
 
   new Setting(containerEl)
     .setName(`File directory (default: ${defaultSettings.weightDirectory})`)

@@ -21,12 +21,18 @@ import type { Query } from './query'
 import { sortBy } from 'es-toolkit/compat'
 import type OmnisearchPlugin from '../main'
 import { Tokenizer } from './tokenizer'
+import {
+  applyFilenameRegexBoost,
+  compileFilenameRegex,
+} from './filename-regex'
 
 export class SearchEngine {
   private tokenizer: Tokenizer
   private minisearch: MiniSearch
   /** Map<path, mtime> */
   private indexedDocuments: Map<string, number> = new Map()
+  private filenameRegexSource: string | undefined
+  private filenameRegex: RegExp | null = null
 
   // private previousResults: SearchResult[] = []
   // private previousQuery: Query | null = null
@@ -273,8 +279,19 @@ export class SearchEngine {
     // Extract tags from the query
     const tags = query.getTags()
 
+    if (this.filenameRegexSource !== settings.filenameRegex) {
+      this.filenameRegexSource = settings.filenameRegex
+      this.filenameRegex = compileFilenameRegex(settings.filenameRegex).regex
+    }
+
     for (const result of results) {
       const path = result.id as string
+      result.score = applyFilenameRegexBoost(
+        result.score,
+        path,
+        this.filenameRegex,
+        settings.weightFilenameRegex
+      )
       if (settings.downrankedFoldersFilters.length > 0) {
         // downrank files that are in folders listed in the downrankedFoldersFilters
         let downrankingFolder = false
